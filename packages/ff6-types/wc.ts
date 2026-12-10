@@ -38,6 +38,26 @@ export const CHARACTER_BIT: Record<FF6Character, CheckBit> = {
   umaro: new CheckBit("umaro", "Umaro", getCharBit(13)),
 };
 
+/**
+ * Objective results that are stored as plain event bits.
+ *
+ * Careful with `ktSkipUnlocked`: the game clears it again once the party
+ * actually takes the skip (lands at the statues), so "false" can also mean
+ * "used it".
+ */
+export const OBJECTIVE_RESULT_BIT = {
+  ktSkipUnlocked: new CheckBit(
+    "ktSkipUnlocked",
+    "KT Skip Unlocked",
+    event_bits.UNLOCKED_KT_SKIP,
+  ),
+  finalKefkaUnlocked: new CheckBit(
+    "finalKefkaUnlocked",
+    "Final Kefka Unlocked",
+    event_bits.UNLOCKED_FINAL_KEFKA,
+  ),
+};
+
 export const EVENT_BIT: Record<FF6Event, CheckBit> = {
   ancientCastle: new CheckBit(
     "ancientCastle",

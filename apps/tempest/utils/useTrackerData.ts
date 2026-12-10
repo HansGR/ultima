@@ -160,7 +160,9 @@ export function useTrackerData(props: UseTrackerDataProps) {
 
       if (global) {
         const f = flag as DataKey;
-        trackerData[f] = value;
+        // The fields differ in type (counts, flags, flag maps), so TypeScript
+        // cannot check a write through a key it only knows as "one of them".
+        (trackerData as Record<DataKey, unknown>)[f] = value;
       } else if (character) {
         const f = flag as FF6Character;
         trackerData.allFlags[f] = value;

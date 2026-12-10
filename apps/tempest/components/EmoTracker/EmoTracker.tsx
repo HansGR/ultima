@@ -8,6 +8,8 @@ import isEqual from "lodash/isEqual";
 import { Button, CodeBlock } from "@ff6wc/ui";
 import { sleep } from "~/utils/sleep";
 import { useTrackerData } from "~/utils/useTrackerData";
+import { RestreamLink } from "~/components/RestreamLink/RestreamLink";
+import { GetSaveDataResponse } from "~/types/tracker";
 
 type Props = {
   children: React.ReactNode;
@@ -34,6 +36,10 @@ export function Tracker({
     }),
   );
   const [trackerData, setTrackerData] = React.useState(trackerDefaults);
+  /** What the game itself last reported (never restored or hand-edited data). */
+  const [snesData, setSnesData] = React.useState<GetSaveDataResponse | null>(
+    null,
+  );
 
   React.useEffect(() => {
     if (window.localStorage.getItem("ff6wc-trackerdata")) {
@@ -67,6 +73,7 @@ export function Tracker({
    */
   const disconnect = async () => {
     await session.disconnect();
+    setSnesData(null);
     setSession(
       new SnesSession(
         `ff6wc-autotracker--${Math.floor(Math.random() * 100)}`,
@@ -118,6 +125,7 @@ export function Tracker({
           ...dataResult,
         };
         setTrackerData(result);
+        setSnesData(dataResult);
         await sleep(1500);
         setSendRequest(sendRequest + 1);
       }, 0);
@@ -154,6 +162,9 @@ export function Tracker({
           </>
         )}
       </div>
+      {mode === TrackerMode.AUTO ? (
+        <RestreamLink data={snesData} compact={!showButtons} />
+      ) : null}
     </TrackerContext.Provider>
   );
 }

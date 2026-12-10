@@ -40,6 +40,8 @@ export const getTrackerDefaults = () => {
     dragonCount: 0,
     esperCount: 0,
     gameTime: 0,
+    finalKefkaUnlocked: false,
+    ktSkipUnlocked: false,
   } as GetSaveDataResponse;
 
   return defaultData;
