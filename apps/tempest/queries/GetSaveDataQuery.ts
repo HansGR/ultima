@@ -10,6 +10,7 @@ import {
   DRAGON_BIT,
   EVENT_BIT,
   DRAGON_EVENT_BIT,
+  OBJECTIVE_RESULT_BIT,
 } from "@ff6wc/ff6-types";
 import { GetSaveDataResponse } from "~/types/tracker";
 
@@ -133,6 +134,11 @@ export class GetSaveDataQuery extends Query<GetSaveDataResponse> {
       {} as Record<FF6Dragon, boolean>,
     );
 
+    // PARSE OBJECTIVE RESULTS
+    const { finalKefkaUnlocked, ktSkipUnlocked } = OBJECTIVE_RESULT_BIT;
+    const isSet = (check: { byte: number; bit: number }) =>
+      !!(eventsData[check.byte] & (1 << check.bit));
+
     const chestCount = [...chestData].reduce((acc, chestByte) => {
       const bitcount = (byte: number) => {
         let bits = 0;
@@ -170,6 +176,8 @@ export class GetSaveDataQuery extends Query<GetSaveDataResponse> {
       bossCount,
       gameTime: 0,
       chestCount,
+      finalKefkaUnlocked: isSet(finalKefkaUnlocked),
+      ktSkipUnlocked: isSet(ktSkipUnlocked),
     } as GetSaveDataResponse;
     return value;
   }
