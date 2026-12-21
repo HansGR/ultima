@@ -1547,6 +1547,39 @@
     "nargs": "?",
     "group": "Bosses"
   },
+  "-fb": {
+    "key": "final_boss",
+    "type": "lower",
+    "flag": "-fb",
+    "default": "kefka",
+    "description": "The final boss, at the end of the final battle",
+    "allowed_values": [
+      "kefka",
+      "ultimaro",
+      "uncleulty",
+      "grampaluma",
+      "kingpug",
+      "czardragon",
+      "juggernaut",
+      "negarapa",
+      "atmorpheus",
+      "darkunicorn",
+      "stareater",
+      "reactorex",
+      "kijin",
+      "number060",
+      "ctrlaltdel",
+      "random"
+    ],
+    "group": "Bosses"
+  },
+  "-fbhm": {
+    "key": "final_boss_hard_mode",
+    "type": "bool",
+    "flag": "-fbhm",
+    "description": "The final boss (-fb) in his hard mode, where he has one: a harder version of his fight",
+    "group": "Bosses"
+  },
   "-res": {
     "key": "random_encounters_shuffle",
     "type": "bool",

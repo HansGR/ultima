@@ -33,6 +33,10 @@ export type GetSaveDataResponse = {
   chestCount: number;
   /** game time that has passed */
   gameTime: number;
+  /** objective result: the final Kefka fight is open */
+  finalKefkaUnlocked: boolean;
+  /** objective result: KT skip is available (cleared again once it is used) */
+  ktSkipUnlocked: boolean;
   events: FF6EventFlags;
   allFlags: FF6EventFlags & FF6CharacterFlags & FF6DragonFlags;
 };
