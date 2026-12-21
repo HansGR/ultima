@@ -24,6 +24,8 @@ const EMPTY_ID = "empty";
 
 type FlagSelectProps = {
   defaultValue?: FlagSelectOption;
+  /** Shown under the label in place of the flag's description from the schema */
+  description?: React.ReactNode;
   /** key used to interact with redux stores */
   flag: string;
   label?: React.ReactNode;
@@ -37,6 +39,7 @@ type FlagSelectProps = {
 
 export const FlagSelect = ({
   defaultValue,
+  description: descriptionOverride,
   flag,
   label,
   options: optionOverrides,
@@ -48,7 +51,8 @@ export const FlagSelect = ({
     useFlagValueSelector<string | null>(flag) ?? (nullable ? EMPTY_ID : null);
 
   const allowedValues = useSelector(selectAllowedValues(flag));
-  const description = useSelector(selectDescription(flag));
+  const schemaDescription = useSelector(selectDescription(flag));
+  const description = descriptionOverride ?? schemaDescription;
   const id = useId();
 
   const options: FlagSelectOption[] = useMemo(() => {

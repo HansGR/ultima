@@ -1,4 +1,8 @@
-import { Card } from "@ff6wc/ui";
+import { Card, HelperText, Switch } from "@ff6wc/ui";
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { InputLabel } from "~/components/InputLabel/InputLabel";
+import { setFlag, useFlagValueSelector } from "~/state/flagSlice";
 import { FlagSubflagSelect } from "~/components/FlagSubflagSelect/FlagSubflagSelect";
 import { FlagSelect } from "~/components/FlagSelect/FlagSelect";
 import { FlagSwitch } from "~/components/FlagSwitch/FlagSwitch";
@@ -159,33 +163,104 @@ const oopsOptions = [
   value: option.value.replace(/[^A-Za-z0-9]/g, ""),
 }));
 
-// -fb: the final boss, at the end of the final battle. Kefka when the flag is
+// -fb: the final boss, on tier 4 of the final battle. Kefka when the flag is
 // absent. "random" draws from the roster; the extended bosses are only ever
-// fought when chosen by name
-const ROSTER_BOSS = "Replaces Kefka at the end of the final battle";
-const EXTENDED_BOSS =
-  "Extended boss: replaces Kefka at the end of the final battle. Never picked by Random";
+// fought when chosen by name, and are listed only when asked for
+const FINAL_BOSS_README =
+  "https://github.com/HansGR/WorldsCollide/blob/final-boss/final_boss/README.md";
 const finalBossOptions = [
-  {
-    value: "random",
-    label: "Random",
-    helperText: "One of the 8 roster bosses, picked at random",
-  },
-  { value: "ultimaro", label: "Ultimaro", helperText: ROSTER_BOSS },
-  { value: "uncleulty", label: "Uncle Ulty", helperText: ROSTER_BOSS },
-  { value: "grampaluma", label: "Grampaluma", helperText: ROSTER_BOSS },
-  { value: "kingpug", label: "King Pug", helperText: ROSTER_BOSS },
-  { value: "czardragon", label: "CzarDragon", helperText: ROSTER_BOSS },
-  { value: "juggernaut", label: "Juggernaut", helperText: ROSTER_BOSS },
-  { value: "negarapa", label: "Negarapa", helperText: ROSTER_BOSS },
-  { value: "atmorpheus", label: "Atmorpheus", helperText: ROSTER_BOSS },
-  { value: "darkunicorn", label: "Dk Unicorn", helperText: EXTENDED_BOSS },
-  { value: "stareater", label: "Star Eater", helperText: EXTENDED_BOSS },
-  { value: "reactorex", label: "Reactor EX", helperText: EXTENDED_BOSS },
-  { value: "kijin", label: "Kijin", helperText: EXTENDED_BOSS },
-  { value: "number060", label: "Number 060", helperText: EXTENDED_BOSS },
-  { value: "ctrlaltdel", label: "CTRL/ALT/DEL", helperText: EXTENDED_BOSS },
+  { value: "random", label: "Random" },
+  { value: "ultimaro", label: "Ultimaro" },
+  { value: "uncleulty", label: "Uncle Ulty" },
+  { value: "grampaluma", label: "Grampaluma" },
+  { value: "kingpug", label: "King Pug" },
+  { value: "czardragon", label: "CzarDragon" },
+  { value: "juggernaut", label: "Juggernaut" },
+  { value: "negarapa", label: "Negarapa" },
+  { value: "atmorpheus", label: "Atmorpheus" },
 ];
+const extendedFinalBossOptions = [
+  { value: "darkunicorn", label: "Dk Unicorn" },
+  { value: "stareater", label: "Star Eater" },
+  { value: "reactorex", label: "Reactor EX" },
+  { value: "kijin", label: "Kijin" },
+  { value: "number060", label: "Number 060" },
+  { value: "ctrlaltdel", label: "CTRL/ALT/DEL" },
+];
+const isExtendedFinalBoss = (value: unknown) =>
+  extendedFinalBossOptions.some((option) => option.value === value);
+
+const FinalBoss = () => {
+  const dispatch = useDispatch();
+  const finalBoss = useFlagValueSelector<string | null>("-fb");
+  const [showExtended, setShowExtended] = useState(false);
+
+  // a flagstring or preset can name an extended boss: list them then
+  useEffect(() => {
+    if (isExtendedFinalBoss(finalBoss)) {
+      setShowExtended(true);
+    }
+  }, [finalBoss]);
+
+  const onShowExtended = (checked: boolean) => {
+    setShowExtended(checked);
+    if (!checked && isExtendedFinalBoss(finalBoss)) {
+      // the boss chosen is no longer listed: back to Kefka
+      dispatch(setFlag({ flag: "-fb", value: null }));
+    }
+  };
+
+  const options = showExtended
+    ? [...finalBossOptions, ...extendedFinalBossOptions]
+    : finalBossOptions;
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <FlagSelect
+        flag="-fb"
+        label="Final Boss"
+        description={
+          <>
+            Change the boss on tier 4 of the final battle. See{" "}
+            <a
+              className="underline"
+              href={FINAL_BOSS_README}
+              target="_blank"
+              rel="noreferrer"
+            >
+              this document
+            </a>{" "}
+            for details.
+          </>
+        }
+        options={options}
+        nullable
+        nullableLabel="Kefka"
+      />
+      <div className="flex flex-col gap-1">
+        <div
+          className="flex items-center gap-4 flex-shrink cursor-pointer w-fit"
+          onClick={() => onShowExtended(!showExtended)}
+        >
+          <div className="flex-shrink-0 flex items-center">
+            <Switch checked={showExtended} onChange={onShowExtended} />
+          </div>
+          <InputLabel
+            className="cursor-pointer"
+            htmlFor="final-boss-extended"
+            hideFlag
+          >
+            Include Extended Bosses
+          </InputLabel>
+        </div>
+        <HelperText>
+          Adds the extended bosses to the Final Boss list. Random never picks
+          them
+        </HelperText>
+      </div>
+    </div>
+  );
+};
 
 export const Bosses = () => {
   return (
@@ -234,13 +309,7 @@ export const Bosses = () => {
 
         <div className="border-t border-white/10" />
 
-        <FlagSelect
-          flag="-fb"
-          label="Final Boss"
-          options={finalBossOptions}
-          nullable
-          nullableLabel="Kefka"
-        />
+        <FinalBoss />
 
         {/* 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-auto pt-4">
