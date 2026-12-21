@@ -81,6 +81,7 @@ const USED_FLAGS = [
   "-etn",
   "-etr",
   "-eu",
+  "-fb",
   "-fbs",
   "-fc",
   "-fe",

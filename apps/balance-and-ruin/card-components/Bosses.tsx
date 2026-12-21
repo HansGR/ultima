@@ -159,6 +159,34 @@ const oopsOptions = [
   value: option.value.replace(/[^A-Za-z0-9]/g, ""),
 }));
 
+// -fb: the final boss, at the end of the final battle. Kefka when the flag is
+// absent. "random" draws from the roster; the extended bosses are only ever
+// fought when chosen by name
+const ROSTER_BOSS = "Replaces Kefka at the end of the final battle";
+const EXTENDED_BOSS =
+  "Extended boss: replaces Kefka at the end of the final battle. Never picked by Random";
+const finalBossOptions = [
+  {
+    value: "random",
+    label: "Random",
+    helperText: "One of the 8 roster bosses, picked at random",
+  },
+  { value: "ultimaro", label: "Ultimaro", helperText: ROSTER_BOSS },
+  { value: "uncleulty", label: "Uncle Ulty", helperText: ROSTER_BOSS },
+  { value: "grampaluma", label: "Grampaluma", helperText: ROSTER_BOSS },
+  { value: "kingpug", label: "King Pug", helperText: ROSTER_BOSS },
+  { value: "czardragon", label: "CzarDragon", helperText: ROSTER_BOSS },
+  { value: "juggernaut", label: "Juggernaut", helperText: ROSTER_BOSS },
+  { value: "negarapa", label: "Negarapa", helperText: ROSTER_BOSS },
+  { value: "atmorpheus", label: "Atmorpheus", helperText: ROSTER_BOSS },
+  { value: "darkunicorn", label: "Dk Unicorn", helperText: EXTENDED_BOSS },
+  { value: "stareater", label: "Star Eater", helperText: EXTENDED_BOSS },
+  { value: "reactorex", label: "Reactor EX", helperText: EXTENDED_BOSS },
+  { value: "kijin", label: "Kijin", helperText: EXTENDED_BOSS },
+  { value: "number060", label: "Number 060", helperText: EXTENDED_BOSS },
+  { value: "ctrlaltdel", label: "CTRL/ALT/DEL", helperText: EXTENDED_BOSS },
+];
+
 export const Bosses = () => {
   return (
     <Card title={"Bosses"}>
@@ -203,6 +231,16 @@ export const Bosses = () => {
             label="Who's There?"
           />
         </div>
+
+        <div className="border-t border-white/10" />
+
+        <FlagSelect
+          flag="-fb"
+          label="Final Boss"
+          options={finalBossOptions}
+          nullable
+          nullableLabel="Kefka"
+        />
 
         {/* 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-auto pt-4">
