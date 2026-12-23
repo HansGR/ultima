@@ -103,6 +103,11 @@ const HomeLandingPage = () => {
       })
       .then((data) => {
         const normalized = normalizePresets(data);
+        // A backend with no official presets stored answers with an empty
+        // list: use the bundled presets in that case.
+        if (Object.keys(normalized).length === 0) {
+          throw new Error("No presets returned");
+        }
         setPresets(normalized);
         localStorage.setItem("cached_presets", JSON.stringify(normalized));
         const preset = normalized["ultros league"];
