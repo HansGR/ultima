@@ -164,12 +164,14 @@ const oopsOptions = [
 }));
 
 // -fb: the final boss, on tier 4 of the final battle. Kefka when the flag is
-// absent. "random" draws from the roster; the extended bosses are only ever
-// fought when chosen by name, and are listed only when asked for
+// absent. "random" draws from the roster and "randomx" from the roster and
+// the extended bosses together: the list's "Random" is the one or the other
+// by the switch, and the bosses listed under it are those it draws from
 const FINAL_BOSS_README =
   "https://github.com/HansGR/WorldsCollide/blob/final-boss/final_boss/README.md";
+const RANDOM_FINAL_BOSS = "random";
+const RANDOM_EXTENDED_FINAL_BOSS = "randomx";
 const finalBossOptions = [
-  { value: "random", label: "Random" },
   { value: "ultimaro", label: "Ultimaro" },
   { value: "uncleulty", label: "Uncle Ulty" },
   { value: "grampaluma", label: "Grampaluma" },
@@ -195,24 +197,41 @@ const FinalBoss = () => {
   const finalBoss = useFlagValueSelector<string | null>("-fb");
   const [showExtended, setShowExtended] = useState(false);
 
-  // a flagstring or preset can name an extended boss: list them then
+  // a flagstring or preset can name an extended boss, or the random one of
+  // all of them: the switch follows; and the roster's random one turns it off
   useEffect(() => {
-    if (isExtendedFinalBoss(finalBoss)) {
+    if (
+      isExtendedFinalBoss(finalBoss) ||
+      finalBoss === RANDOM_EXTENDED_FINAL_BOSS
+    ) {
       setShowExtended(true);
+    } else if (finalBoss === RANDOM_FINAL_BOSS) {
+      setShowExtended(false);
     }
   }, [finalBoss]);
 
   const onShowExtended = (checked: boolean) => {
     setShowExtended(checked);
-    if (!checked && isExtendedFinalBoss(finalBoss)) {
+    if (finalBoss === RANDOM_FINAL_BOSS && checked) {
+      // random stays random, of what is now listed
+      dispatch(setFlag({ flag: "-fb", value: RANDOM_EXTENDED_FINAL_BOSS }));
+    } else if (finalBoss === RANDOM_EXTENDED_FINAL_BOSS && !checked) {
+      dispatch(setFlag({ flag: "-fb", value: RANDOM_FINAL_BOSS }));
+    } else if (!checked && isExtendedFinalBoss(finalBoss)) {
       // the boss chosen is no longer listed: back to Kefka
       dispatch(setFlag({ flag: "-fb", value: null }));
     }
   };
 
-  const options = showExtended
-    ? [...finalBossOptions, ...extendedFinalBossOptions]
-    : finalBossOptions;
+  // Kefka, then Random, then the bosses Random draws from
+  const options = [
+    {
+      value: showExtended ? RANDOM_EXTENDED_FINAL_BOSS : RANDOM_FINAL_BOSS,
+      label: "Random",
+    },
+    ...finalBossOptions,
+    ...(showExtended ? extendedFinalBossOptions : []),
+  ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -254,8 +273,8 @@ const FinalBoss = () => {
           </InputLabel>
         </div>
         <HelperText>
-          Adds the extended bosses to the Final Boss list. Random never picks
-          them
+          Adds the extended bosses to the Final Boss list, and to those Random
+          picks from
         </HelperText>
       </div>
     </div>
