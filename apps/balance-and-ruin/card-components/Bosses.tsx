@@ -188,6 +188,7 @@ const extendedFinalBossOptions = [
   { value: "kijin", label: "Kijin" },
   { value: "number060", label: "Number 060" },
   { value: "ctrlaltdel", label: "CTRL/ALT/DEL" },
+  { value: "ziegfried", label: "Ziegfried" },
 ];
 const isExtendedFinalBoss = (value: unknown) =>
   extendedFinalBossOptions.some((option) => option.value === value);
